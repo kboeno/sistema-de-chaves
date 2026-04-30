@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle de Chaves</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #E30613;
+            margin-bottom: 10px;
+            font-size: 2.2em;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #333;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
+
+        .keys-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+
+        .key-card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px 25px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .key-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: #E30613;
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .key-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+        }
+
+        .key-card.in-use {
+            border-color: #E30613;
+        }
+
+        .key-card.in-use::before {
+            transform: scaleX(1);
+        }
+
+        .key-number {
+            font-size: 3em;
+            font-weight: 800;
+            color: #E30613;
+            text-align: center;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #E30613, #ff4757);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .key-status {
+            text-align: center;
+            font-size: 1.1em;
+            font-weight: 600;
+            margin-bottom: 20px;
+            padding: 10px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .status-available {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+
+        .status-in-use {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(227, 6, 19, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(227, 6, 19, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(227, 6, 19, 0); }
+        }
+
+        .name-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            font-size: 1.1em;
+            margin-bottom: 20px;
+            transition: border-color 0.3s ease;
+        }
+
+        .name-input:focus {
+            outline: none;
+            border-color: #E30613;
+            box-shadow: 0 0 0 3px rgba(227, 6, 19, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-checkout {
+            background: linear-gradient(45deg, #E30613, #ff4757);
+            color: white;
+        }
+
+        .btn-checkin {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn:disabled:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        .timestamps {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 0.9em;
+            margin-top: 15px;
+        }
+
+        .timestamp {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .timestamp-label {
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .history-section {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            margin-top: 40px;
+        }
+
+        .history-title {
+            color: #E30613;
+            margin-bottom: 25px;
+            font-size: 1.5em;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .history-table th,
+        .history-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .history-table th {
+            background: #E30613;
+            color: white;
+            font-weight: 600;
+        }
+
+        .history-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .clear-history {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            float: right;
+            margin-bottom: 20px;
+        }
+
+        .clear-history:hover {
+            background: #545b62;
+        }
+
+        @media (max-width: 768px) {
+            .keys-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .key-number {
+                font-size: 2.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔑 Controle de Chaves</h1>
+        <p class="subtitle">  Sistema de Retirada e Devolução</p>
+
+        <div class="keys-grid" id="keysGrid">
+            <!-- Cards das chaves serão gerados via JavaScript -->
+        </div>
+
+        <div class="history-section">
+            <button class="clear-history" onclick="clearHistory()">🗑️ Limpar Histórico</button>
+            <h2 class="history-title">📋 Histórico de Movimentações</h2>
+            <table class="history-table" id="historyTable">
+                <thead>
+                    <tr>
+                        <th>Data/Hora</th>
+                        <th>Chave</th>
+                        <th>Nome</th>
+                        <th>Retirada</th>
+                        <th>Devolução</th>
+                    </tr>
+                </thead>
+                <tbody id="historyBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Configuração das chaves
+        const keys = ['01', '02', '03', '04'];
+        let keyData = {};
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            loadData();
+            renderKeys();
+            renderHistory();
+        });
+
+        function loadData() {
+            const saved = localStorage.getItem('keyControlData');
+            if (saved) {
+                keyData = JSON.parse(saved);
+            } else {
+                // Inicializar com dados padrão
+                keys.forEach(key => {
+                    keyData[key] = {
+                        name: '',
+                        checkoutTime: null,
+                        checkinTime: null,
+                        status: 'available'
+                    };
+                });
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('keyControlData', JSON.stringify(keyData));
+        }
+
+        function renderKeys() {
+            const grid = document.getElementById('keysGrid');
+            grid.innerHTML = '';
+
+            keys.forEach(keyNum => {
+                const key = keyData[keyNum];
+                const card = createKeyCard(keyNum, key);
+                grid.appendChild(card);
+            });
+        }
+
+        function createKeyCard(keyNum, data) {
+            const card = document.createElement('div');
+            card.className = `key-card ${data.status === 'in-use' ? 'in-use' : ''}`;
+            card.innerHTML = `
+                <div class="key-number">${keyNum}</div>
+                <div class="key-status ${data.status === 'available' ? 'status-available' : 'status-in-use'}">
+                    ${data.status === 'available' ? '✅ Disponível' : '🔴 Em uso'}
+                </div>
+                
+                <input type="text" class="name-input" 
+                       placeholder="Nome da pessoa" 
+                       value="${data.name || ''}"
+                       ${data.status === 'in-use' ? 'readonly' : ''}
+                       data-key="${keyNum}">
+                
+                <button class="btn btn-checkout" 
+                        ${data.status === 'in-use' ? 'disabled' : ''}
+                        onclick="checkout('${keyNum}')">
+                    📤 Check-out
+                </button>
+                
+                <button class="btn btn-checkin" 
+                        ${data.status === 'available' ? 'disabled' : ''}
+                        onclick="checkin('${keyNum}')">
+                    📥 Check-in
+                </button>
+                
+                ${data.checkoutTime ? `
+                    <div class="timestamps">
+                        <div class="timestamp">
+                            <span class="timestamp-label">Retirada:</span>
+                            <span>${formatDateTime(data.checkoutTime)}</span>
+                        </div>
+                        ${data.checkinTime ? `
+                            <div class="timestamp">
+                                <span class="timestamp-label">Devolvida:</span>
+                                <span>${formatDateTime(data.checkinTime)}</span>
+                            </div>
+                        ` : ''}
+                    </div>
+                ` : ''}
+            `;
+
+            return card;
+        }
+
+        function checkout(keyNum) {
+            const input = document.querySelector(`input[data-key="${keyNum}"]`);
+            const name = input.value.trim();
+
+            if (!name) {
+                alert('❌ Por favor, informe o nome da pessoa!');
+                return;
+            }
+
+            if (confirm(`Confirmar retirada da chave ${keyNum} para ${name}?`)) {
+                keyData[keyNum] = {
+                    name: name,
+                    checkoutTime: new Date().toISOString(),
+                    checkinTime: null,
+                    status: 'in-use'
+                };
+
+                saveData();
+                renderKeys();
+                addToHistory(keyNum, name, 'checkout');
+            }
+        }
+
+        function checkin(keyNum) {
+            if (confirm(`Confirmar devolução da chave ${keyNum}?`)) {
+                const now = new Date().toISOString();
+                keyData[keyNum] = {
+                    name: keyData[keyNum].name,
+                    checkoutTime: keyData[keyNum].checkoutTime,
+                    checkinTime: now,
+                    status: 'available'
+                };
+
+                saveData();
+                renderKeys();
+                addToHistory(keyNum, keyData[keyNum].name, 'checkin');
+            }
+        }
+
+        function addToHistory(keyNum, name, action) {
+            const history = JSON.parse(localStorage.getItem('keyHistory') || '[]');
+            const entry = {
+                id: Date.now(),
+                key: keyNum,
+                name: name,
+                timestamp: new Date().toISOString(),
+                action: action,
+                checkoutTime: keyData[keyNum].checkoutTime,
+                checkinTime: action === 'checkin' ? new Date().toISOString() : null
+            };
+            history.unshift(entry);
+            localStorage.setItem('keyHistory', JSON.stringify(history.slice(0, 100))); // Limita a 100 registros
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const history = JSON.parse(localStorage.getItem('keyHistory') || '[]');
+            const tbody = document.getElementById('historyBody');
+            tbody.innerHTML = '';
+
+            history.forEach(entry => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${formatDateTime(entry.timestamp)}</td>
+                    <td><strong>${entry.key}</strong></td>
+                    <td>${entry.name}</td>
+                    <td>${formatDateTime(entry.checkoutTime)}</td>
+                    <td>${entry.checkinTime ? formatDateTime(entry.checkinTime) : '---'}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function clearHistory() {
+            if (confirm('Tem certeza que deseja limpar todo o histórico?')) {
+                localStorage.removeItem('keyHistory');
+                renderHistory();
+            }
+        }
+
+        function formatDateTime(isoString) {
+            return new Date(isoString).toLocaleString('pt-BR', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        // Auto-refresh a cada 30 segundos para atualizar status visual
+        setInterval(renderKeys, 30000);
+    </script>
+</body>
+</html>
